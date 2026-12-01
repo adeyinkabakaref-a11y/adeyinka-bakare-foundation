@@ -74,19 +74,17 @@ export function Navbar() {
 
   return (
     <div className="pointer-events-none fixed left-0 top-0 z-50 flex w-full justify-center">
-      <motion.header
-        animate={{
-          width: compactHeader ? "min(95%, 900px)" : "100%",
-          y: compactHeader ? 6 : 0,
-          borderRadius: compactHeader ? 32 : 0,
-          borderWidth: compactHeader ? 1 : 0,
-          borderBottomWidth: 1,
-          padding: compactHeader ? "16px 24px" : isMobile ? "14px 16px" : "24px 24px",
-        }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      {/*
+        Layout lives in CSS classes (not framer-motion inline styles) so the server-rendered
+        HTML is already correct before JavaScript loads; only the scrolled state transitions.
+      */}
+      <header
         className={cn(
           "pointer-events-auto flex items-center justify-between border-border backdrop-blur-lg",
-          compactHeader ? "bg-white/80 shadow-2xl shadow-black/5" : "bg-white/70"
+          "transition-[width,transform,border-radius,padding,background-color,box-shadow] duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+          compactHeader
+            ? "w-[min(95%,900px)] translate-y-1.5 rounded-[32px] border bg-white/80 px-6 py-4 shadow-2xl shadow-black/5"
+            : "w-full translate-y-0 rounded-none border-b bg-white/70 px-4 py-3.5 md:px-6 md:py-6"
         )}
       >
         <Link href="/" className="flex min-w-0 items-center gap-3" onClick={() => setMenuOpen(false)}>
@@ -170,7 +168,7 @@ export function Navbar() {
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {menuOpen && (
