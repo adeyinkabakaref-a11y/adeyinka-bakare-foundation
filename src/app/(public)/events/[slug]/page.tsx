@@ -15,7 +15,7 @@ import {
  formatEventCalendarStamp,
  formatEventDate,
  formatEventTime,
- isEventUpcoming,
+ isEventOver,
  isSameEventDay,
 } from "@/lib/utils/dates";
 
@@ -109,7 +109,7 @@ export default async function EventDetailPage({
   }
 
   const allEvents = await getAllEvents();
- const upcoming = isEventUpcoming(event.start_at);
+ const upcoming = !isEventOver(event);
  const related = allEvents
  .filter((item) => item.slug !== slug && item.status === "published")
  .slice(0, 3);
