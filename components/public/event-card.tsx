@@ -14,9 +14,11 @@ interface EventCardProps {
     slug: string;
     featured?: boolean;
   };
+  /** A finished event: muted, marked "Past", and never shown as featured. */
+  past?: boolean;
 }
 
-export function EventCard({ event }: EventCardProps) {
+export function EventCard({ event, past = false }: EventCardProps) {
   const startDate = new Date(event.start_at);
   const formattedDate = formatEventDate(startDate, { month: "short", day: "numeric", year: "numeric" });
   const formattedTime = formatEventTime(startDate);
@@ -31,7 +33,7 @@ export function EventCard({ event }: EventCardProps) {
           <img
             src={event.image}
             alt={event.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${past ? "grayscale-[0.6]" : ""}`}
           />
         </div>
       ) : (
@@ -40,7 +42,11 @@ export function EventCard({ event }: EventCardProps) {
         </div>
       )}
       <div className="p-6">
-        {event.featured && (
+        {past ? (
+          <span className="inline-block px-3 py-1 bg-muted text-muted-foreground text-xs font-bold rounded-full mb-3">
+            Past event
+          </span>
+        ) : event.featured && (
           <span className="inline-block px-3 py-1 bg-gold-300 text-foreground text-xs font-bold rounded-full mb-3">
             Featured
           </span>

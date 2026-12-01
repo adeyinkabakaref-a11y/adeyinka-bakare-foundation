@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { ResourceList } from "@/components/admin/resource-list";
 import { StatusBadge, FeaturedBadge } from "@/components/admin/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { isEventOver } from "@/lib/utils/dates";
 import { Toolbar } from "@/components/admin/toolbar";
 import { ListSkeleton } from "@/components/admin/loading-state";
 import { EmptyState } from "@/components/admin/empty-state";
@@ -148,14 +150,14 @@ export default function EventsPage() {
               getName={(r) => r.title}
               icon={Calendar}
               columns={[
-                { header: "Title", cell: (r) => (<div className="flex items-center gap-2 font-medium text-foreground">{r.featured && <FeaturedBadge />}{r.title}</div>) },
+                { header: "Title", cell: (r) => (<div className="flex items-center gap-2 font-medium text-foreground">{r.featured && !isEventOver(r) && <FeaturedBadge />}{r.title}</div>) },
                 { header: "Location", cell: (r) => r.location || "-", className: "text-muted-foreground" },
                 { header: "Start Date", cell: (r) => formatDate(r.start_at), className: "text-muted-foreground" },
                 { header: "End Date", cell: (r) => formatDate(r.end_at), className: "text-muted-foreground" },
-                { header: "Status", cell: (r) => <StatusBadge status={r.status} /> },
+                { header: "Status", cell: (r) => (<div className="flex items-center gap-2"><StatusBadge status={r.status} />{isEventOver(r) && <Badge variant="muted">Past</Badge>}</div>) },
               ]}
               title={(r) => r.title}
-              badges={(r) => (<>{r.featured && <FeaturedBadge />}<StatusBadge status={r.status} /></>)}
+              badges={(r) => (<>{r.featured && !isEventOver(r) && <FeaturedBadge />}<StatusBadge status={r.status} />{isEventOver(r) && <Badge variant="muted">Past</Badge>}</>)}
               meta={(r) => (<>
                   {r.location && (<p className="flex items-center gap-1.5"><MapPin className="size-3.5" />{r.location}</p>)}
                   <p className="flex items-center gap-1.5"><Clock className="size-3.5" />{formatDate(r.start_at)} - {formatDate(r.end_at)}</p>

@@ -15,7 +15,7 @@ import {
  formatEventCalendarStamp,
  formatEventDate,
  formatEventTime,
- isEventUpcoming,
+ isEventOver,
  isSameEventDay,
 } from "@/lib/utils/dates";
 
@@ -109,9 +109,10 @@ export default async function EventDetailPage({
   }
 
   const allEvents = await getAllEvents();
- const upcoming = isEventUpcoming(event.start_at);
+ const upcoming = !isEventOver(event);
  const related = allEvents
  .filter((item) => item.slug !== slug && item.status === "published")
+ .sort((a, b) => Number(isEventOver(a)) - Number(isEventOver(b)))
  .slice(0, 3);
 
  const startDate = new Date(event.start_at);
@@ -395,7 +396,7 @@ export default async function EventDetailPage({
           <div className="grid gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
             {related.map((e: EventRecord, index: number) => (
               <Reveal key={e.id} delay={index * 0.08}>
-                <EventCard event={e} />
+                <EventCard event={e} past={isEventOver(e)} />
               </Reveal>
             ))}
           </div>
