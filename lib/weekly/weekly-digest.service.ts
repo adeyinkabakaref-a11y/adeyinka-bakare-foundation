@@ -5,6 +5,7 @@ import { getAdminEmails } from "@/lib/email/admin-notifications";
 import { logEmail } from "@/lib/email/log";
 import { sendEmail } from "@/lib/email/send";
 import { getSettings } from "@/lib/services/settings.service";
+import { isEventOver } from "@/lib/utils/dates";
 import {
   renderAdminWeeklyDigest,
   renderMemberDigest,
@@ -479,19 +480,19 @@ export async function runWeeklyDigest(options: DigestOptions = {}): Promise<RunR
       .limit(6),
     supabase
       .from("events")
-      .select("title,slug,description,image,location,start_at")
+      .select("title,slug,description,image,location,start_at,end_at")
       .eq("status", "published")
-      .gte("start_at", window.start.toISOString())
-      .lt("start_at", window.end.toISOString())
-      .order("start_at", { ascending: false })
-      .limit(6),
+      .gte("created_at", window.start.toISOString())
+      .lt("created_at", window.end.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(20),
     supabase
       .from("events")
-      .select("title,slug,description,image,location,start_at")
+      .select("title,slug,description,image,location,start_at,end_at")
       .eq("status", "published")
-      .gte("start_at", window.end.toISOString())
+      .gte("start_at", new Date(Math.max(window.end.getTime(), Date.now() - MS_PER_DAY)).toISOString())
       .order("start_at", { ascending: true })
-      .limit(5),
+      .limit(20),
     supabase.from("members").select("full_name,email").eq("status", "active").not("email", "is", null),
     supabase.from("newsletter_subscribers").select("full_name,email").eq("status", "subscribed"),
     countRows(supabase, "members", "created_at", window.start, window.end),
@@ -534,8 +535,11 @@ export async function runWeeklyDigest(options: DigestOptions = {}): Promise<RunR
   const eventRows = (eventsResult.data || []) as Array<Record<string, unknown>>;
   const upcomingRows = (upcomingResult.data || []) as Array<Record<string, unknown>>;
   const news = newsRows.map((row) => toItem(row, siteUrl));
-  const events = eventRows.map((row) => toEventItem(row, siteUrl));
-  const upcoming = upcomingRows.map((row) => toEventItem(row, siteUrl));
+  // "New this week" = added that week; both lists skip events that are already over.
+  const notOver = (row: Record<string, unknown>) =>
+    isEventOver({ start_at: String(row.start_at), end_at: (row.end_at as string | null) ?? null }) === false;
+  const events = eventRows.filter(notOver).slice(0, 6).map((row) => toEventItem(row, siteUrl));
+  const upcoming = upcomingRows.filter(notOver).slice(0, 5).map((row) => toEventItem(row, siteUrl));
 
   const counts = {
     news: newsRows.length,
