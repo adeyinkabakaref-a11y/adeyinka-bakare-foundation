@@ -60,6 +60,15 @@ export function isEventUpcoming(value: string | Date): boolean {
  return new Date(value).getTime() >= Date.now();
 }
 
+/**
+ * True once an event is over: its end time has passed, or, with no end time,
+ * its start time has. Compared as absolute instants, so the Lagos time zone
+ * only matters for display.
+ */
+export function isEventOver(event: { start_at: string | Date; end_at?: string | Date | null }): boolean {
+ return new Date(event.end_at ?? event.start_at).getTime() < Date.now();
+}
+
 export function isSameEventDay(first: string | Date, second: string | Date): boolean {
  const options: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", day: "2-digit" };
  return formatEventDate(first, options) === formatEventDate(second, options);

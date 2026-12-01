@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import { PageHero } from "@/components/public/page-hero";
 import { Reveal } from "@/components/public/reveal";
@@ -8,7 +7,7 @@ import { Section, SectionHeading } from "@/components/public/section";
 import { CTABanner } from "@/components/public/cta-banner";
 import { EventCard } from "@/components/public/event-card";
 import { EmptyState } from "@/components/admin/empty-state";
-import { Button } from "@/components/ui/button";
+import { isEventOver } from "@/lib/utils/dates";
 
 export const metadata: Metadata = {
   title: "Events | Adeyinka Bakare Fellowship",
@@ -38,7 +37,13 @@ async function getEvents() {
 }
 
 export default async function EventsPage() {
-  const events = await getEvents();
+  const all = await getEvents();
+  const upcoming = all
+    .filter((event: any) => !isEventOver(event))
+    .sort((a: any, b: any) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime());
+  const past = all
+    .filter((event: any) => isEventOver(event))
+    .sort((a: any, b: any) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime());
 
   return (
     <>
@@ -49,7 +54,7 @@ export default async function EventsPage() {
       />
 
       <Section>
-        {events.length === 0 ? (
+        {upcoming.length === 0 ? (
           <Reveal>
             <EmptyState
               title="No upcoming events"
@@ -58,12 +63,27 @@ export default async function EventsPage() {
           </Reveal>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {events.map((event: any, index: number) => (
+            {upcoming.map((event: any, index: number) => (
               <Reveal key={event.id} delay={index * 0.08}>
                 <EventCard event={event} />
               </Reveal>
             ))}
           </div>
+        )}
+
+        {/* Finished events stay out of sight until asked for, so they add no visual weight. */}
+        {past.length > 0 && (
+          <details className="group mt-12 border-t border-border pt-6">
+            <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              Past events ({past.length})
+              <ChevronDown className="size-4 transition-transform duration-300 group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {past.map((event: any) => (
+                <EventCard key={event.id} event={event} past />
+              ))}
+            </div>
+          </details>
         )}
       </Section>
 

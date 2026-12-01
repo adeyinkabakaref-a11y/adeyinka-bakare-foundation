@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
+import { isEventOver } from "@/lib/utils/dates";
 import { findEventBySlug } from "@/lib/repositories/events.repository";
 import { getActiveForm } from "@/lib/services/forms.service";
 import { getFieldsByForm } from "@/lib/repositories/forms.repository";
@@ -17,6 +18,12 @@ export async function GET(
     const event = await findEventBySlug(slug);
     if (!event || event.status !== "published") {
       return NextResponse.json({ success: false, error: "Event not found or not published" }, { status: 404 });
+    }
+    if (isEventOver(event)) {
+      return NextResponse.json(
+        { success: false, error: "Registration for this event has closed" },
+        { status: 410 }
+      );
     }
     const form = await getActiveForm(event.id);
     if (!form) {
@@ -42,6 +49,12 @@ export async function POST(
       return NextResponse.json(
         { success: false, error: "Event not found or not published" },
         { status: 404 }
+      );
+    }
+    if (isEventOver(event)) {
+      return NextResponse.json(
+        { success: false, error: "Registration for this event has closed" },
+        { status: 410 }
       );
     }
 
